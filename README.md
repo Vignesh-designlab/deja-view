@@ -1,6 +1,6 @@
 # Déjà View
 
-A layout memory game for UX teams. A screen design appears for five seconds, then you have 30 seconds to drag its components back into place. Each rebuild is scored out of 1000 on placement, layout, alignment and spacing. Five screens make a game, and the highest total wins.
+A layout memory game for UX teams. A screen design appears for five seconds, then you have 30 seconds to drag its components back into place. Each rebuild is scored out of 1000 on placement, layout, alignment and spacing. A game is 3, 5 or 8 screens, and the highest total wins.
 
 Play alone, or share a room code and play together. No accounts are needed.
 

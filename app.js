@@ -45,8 +45,7 @@ const shuffle = (a) => {
   return a;
 };
 const COUNT = 3,
-  ROUNDS = 5,
-  cfg = { look: save.get("look", 5), build: save.get("build", 30) };
+  cfg = { look: save.get("look", 5), build: save.get("build", 30), rounds: save.get("rounds", 5) };
 const show = (id) => {
   const was = $("#" + id).hidden;
   for (const s of ["home", "lobby", "game", "result", "final", "podium"]) $("#" + s).hidden = s !== id;
@@ -460,10 +459,11 @@ function thumb(key, pos, name, val, tag = "div") {
   return d;
 }
 function final() {
+  const bestKey = G.out.length === 5 ? "best" : "best" + G.out.length; // a best for each game length
   const t = G.out.reduce((s, o) => s + o.r.total, 0),
-    best = save.get("best", 0),
+    best = save.get(bestKey, 0),
     avg = t / G.out.length;
-  if (t > best) save.set("best", t);
+  if (t > best) save.set(bestKey, t);
   $("#fTitle").textContent = verdict(avg);
   $("#fScore").textContent = t;
   $("#fOf").textContent =
@@ -778,7 +778,7 @@ const claim = () => say(store.set(base("host"), store.uid));
 function hostStart() {
   if (!isHost()) return;
   const s = ROOM.state,
-    list = deal(ROUNDS, save.get("seen", {}));
+    list = deal(cfg.rounds, save.get("seen", {}));
   say(
     store.set(base("state"), {
       status: "play",
@@ -1023,8 +1023,8 @@ function press() {
     for (const b of g.children) b.setAttribute("aria-pressed", cfg[g.dataset.set] === +b.dataset.v);
 }
 for (const g of document.querySelectorAll("[data-set]"))
-  for (const v of { look: [3, 5, 8], build: [20, 30, 45] }[g.dataset.set]) {
-    const b = el("button", "", v + "s");
+  for (const v of { rounds: [3, 5, 8], look: [3, 5, 8], build: [20, 30, 45] }[g.dataset.set]) {
+    const b = el("button", "", g.dataset.set === "rounds" ? v : v + "s");
     b.type = "button";
     b.dataset.v = v;
     b.onclick = () => {
@@ -1035,7 +1035,7 @@ for (const g of document.querySelectorAll("[data-set]"))
     g.appendChild(b);
   }
 press();
-$("#play").onclick = $("#again").onclick = () => start(deal(ROUNDS, save.get("seen", {})));
+$("#play").onclick = $("#again").onclick = () => start(deal(cfg.rounds, save.get("seen", {})));
 $("#practice").onclick = $("#warm").onclick = () => start(["signin.a"], true);
 $("#toHome").onclick = () => show("home");
 $("#quit").onclick = () => {

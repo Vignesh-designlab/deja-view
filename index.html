@@ -43,11 +43,11 @@ main{max-width:1280px;margin:0 auto;padding:20px clamp(16px,3vw,36px) 40px}
 #home h1{font-size:clamp(44px,6.2vw,84px);font-weight:900;position:relative;width:max-content;max-width:100%;line-height:.95}
 #home h1 span{display:block}
 #home h1::after{content:"Déjà\A View";white-space:pre;position:absolute;left:12px;top:10px;color:transparent;-webkit-text-stroke:1.5px var(--red);pointer-events:none}
-#home .lead{font-size:20px;margin:28px 0 22px;max-width:30em}
+#home .lead{font-size:20px;margin:22px 0 16px;max-width:30em}
 .play{display:grid;gap:12px;max-width:470px}.play label{font-weight:600}.play .field{width:100%}
 .play .row{gap:10px}.play form{display:flex;gap:8px;flex:1 1 200px}#code{width:8.2em;text-transform:uppercase}
-.solo{margin-top:26px;padding-top:20px;border-top:2px solid var(--line)}.solo h2{font-size:22px;margin-bottom:12px}
-.opt{display:grid;grid-template-columns:8.5em 1fr;gap:8px 12px;align-items:center;margin-bottom:24px}
+.solo{margin-top:18px;padding-top:16px;border-top:2px solid var(--line)}.solo h2{font-size:22px;margin-bottom:12px}
+.opt{display:grid;grid-template-columns:8.5em 1fr;gap:6px 12px;align-items:center;margin-bottom:16px}
 .seg{display:inline-flex;width:max-content;background:var(--panel);border-radius:8px;padding:3px}
 .seg button{min-width:52px;min-height:44px;padding:0 12px;border-radius:6px}
 .seg [aria-pressed=true]{background:var(--btn);color:var(--btn-ink)}
@@ -69,10 +69,11 @@ figure{margin:0}
 </div>
 <div class="solo"><h2>Or play on your own</h2>
 <div class="opt">
+<span id="sn">Screens</span><div class="seg" data-set="rounds" role="group" aria-labelledby="sn"></div>
 <span id="lk">Look for</span><div class="seg" data-set="look" role="group" aria-labelledby="lk"></div>
 <span id="bd">Rebuild in</span><div class="seg" data-set="build" role="group" aria-labelledby="bd"></div>
 </div>
-<div class="row"><button class="btn alt" id="play">Play 5 screens</button><button class="link" id="practice">Practise on an easy one</button></div></div>
+<div class="row"><button class="btn alt" id="play">Play</button><button class="link" id="practice">Practise on an easy one</button></div></div>
 </div>
 <figure><div class="board" id="demo"></div><figcaption id="demoCap"></figcaption></figure>
 </section>
@@ -112,8 +113,8 @@ figure{margin:0}
 <p class="of" id="linkText"></p>
 <div class="cols"><ul id="people"></ul>
 <div id="act"><p id="lobbyMsg"></p>
-<div class="opt" id="lobbyOpt"><span id="lk2">Look for</span><div class="seg" data-set="look" role="group" aria-labelledby="lk2"></div><span id="bd2">Rebuild in</span><div class="seg" data-set="build" role="group" aria-labelledby="bd2"></div></div>
-<button class="btn" id="startRoom">Start 5 screens</button><button class="btn alt" id="warm">Practise while you wait</button></div>
+<div class="opt" id="lobbyOpt"><span id="sn2">Screens</span><div class="seg" data-set="rounds" role="group" aria-labelledby="sn2"></div><span id="lk2">Look for</span><div class="seg" data-set="look" role="group" aria-labelledby="lk2"></div><span id="bd2">Rebuild in</span><div class="seg" data-set="build" role="group" aria-labelledby="bd2"></div></div>
+<button class="btn" id="startRoom">Play</button><button class="btn alt" id="warm">Practise while you wait</button></div>
 <div id="how"><h3>How it plays</h3><picture><source srcset="how-it-plays.png" media="(prefers-reduced-motion:reduce)"><img src="how-it-plays.gif" width="720" height="600" alt="A screen design shows for five seconds and disappears. Its pieces are dragged back onto a blank canvas from memory, then the rebuild gets a score out of 1000."></picture></div></div>
 </section>
 
@@ -192,10 +193,10 @@ figure{margin:0}
 </main>
 <div id="net" role="status" hidden>Connection lost. Trying to reconnect.</div>
 <div id="ghost" hidden></div>
-<script src="screens.js?v=4"></script>
-<script src="avatars.js?v=4"></script>
-<script src="config.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="screens.js?v=5"></script>
+<script src="avatars.js?v=5"></script>
+<script src="config.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

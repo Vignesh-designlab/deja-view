@@ -37,7 +37,10 @@ const CAST = [
   ],
   [
     "look",
-    ink("M78 78L98 100", 13) + dot(54, 54, 37, "#f2574c") + dot(54, 54, 26, "#eaf6ff"),
+    ink("M78 78L98 100", 16) +
+      `<path d="M78 78L98 100" stroke="#ffb52e" stroke-width="9" stroke-linecap="round"/>` +
+      dot(54, 54, 37, "#f2574c") +
+      dot(54, 54, 26, "#eaf6ff"),
     54,
     54,
     "oh",
@@ -81,7 +84,9 @@ const CAST = [
   ["sway", box(12, 32, 96, 66, 9, "#fff") + ink("M14 36L60 64L106 36"), 60, 79, "smile", 78],
   [
     "squash",
-    ink("M38 54V38C38 10 82 10 82 38V54", 9) + box(20, 48, 80, 52, 12, "#c58bff"),
+    ink("M38 54V38C38 10 82 10 82 38V54", 14) +
+      `<path d="M38 54V38C38 10 82 10 82 38V54" fill="none" stroke="#efe0ff" stroke-width="7"/>` +
+      box(20, 48, 80, 52, 12, "#c58bff"),
     60,
     70,
     "flat",
