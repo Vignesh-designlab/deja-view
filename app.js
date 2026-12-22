@@ -145,6 +145,7 @@ function round(o) {
       `${sc.items.length} components. Remember where each one sits, what it lines up with and the gaps between them.`,
     ),
   ).id = "hint";
+  showCancel();
   show("game");
   tick = setInterval(step, 60);
   step();
@@ -436,6 +437,7 @@ function soloDone(pos) {
     : G.i + 1 < G.list.length
       ? "Next screen"
       : "See final score";
+  showCancel();
   show("result");
   $("#next").focus({ preventScroll: true });
 }
@@ -674,6 +676,7 @@ function sync() {
     if (s.status === "final") return podium();
     return lobby();
   }
+  showCancel();
   const id = `${CODE}/${s.g}/${s.i}`;
   if (id !== roundId) {
     roundId = id;
@@ -769,6 +772,28 @@ function hostStart() {
     }),
   );
 }
+/* Cancel takes everyone back to the lobby, so it asks once more on the button itself. */
+let sure = null;
+const cancels = document.querySelectorAll("[data-cancel]");
+function showCancel() {
+  for (const b of cancels) b.hidden = !!G || !isHost();
+}
+function calm() {
+  clearTimeout(sure);
+  sure = null;
+  for (const b of cancels) b.textContent = "Cancel game";
+}
+for (const b of cancels)
+  b.onclick = () => {
+    if (G || !isHost()) return;
+    if (!sure) {
+      b.textContent = "Cancel for everyone?";
+      sure = setTimeout(calm, 4000);
+      return;
+    }
+    calm();
+    say(store.set(base("state"), { ...ROOM.state, status: "lobby" }));
+  };
 function hostNext() {
   if (!isHost() || waiting().length) return;
   const s = ROOM.state,

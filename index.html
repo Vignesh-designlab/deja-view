@@ -113,9 +113,10 @@ figure{margin:0}
 #ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;filter:drop-shadow(0 6px 10px #0004)}
 #hint{grid-column:1/-1;font-size:17px;line-height:1.4}
 #done{grid-column:1/-1;width:100%}
+@media(max-width:600px){.top{grid-template-columns:1fr auto}.top .row{grid-column:1/-1;justify-content:space-between}.top .btn{min-height:44px;padding:8px 16px}}
 @media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);max-width:none;min-width:0}#tray{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{grid-template-rows:44px auto;padding:6px 4px;}.thumb svg{max-height:44px}}
 </style>
-<div class="top"><div><h2 id="gName"></h2><p id="gStep"></p></div><div class="num" id="clock" role="timer"></div><button class="btn alt" id="quit">Quit</button><div class="bar"><i id="barFill"></i></div></div>
+<div class="top"><div><h2 id="gName"></h2><p id="gStep"></p></div><div class="num" id="clock" role="timer"></div><div class="row"><button class="link" data-cancel hidden>Cancel game</button><button class="btn alt" id="quit">Quit</button></div><div class="bar"><i id="barFill"></i></div></div>
 <div class="stage"><div class="board" id="board" aria-label="Canvas"></div><div id="tray"></div></div>
 </section>
 
@@ -138,7 +139,7 @@ figure{margin:0}
 <h2 id="rTitle"></h2>
 <div class="cols">
 <div><div class="board" id="rBoard"></div><div class="row"><div class="seg" id="rMode" role="group" aria-label="View"></div><p id="rKey" class="of" style="margin-top:14px;flex:1 1 240px"></p></div></div>
-<div><div class="num" id="rScore"></div><p class="of" id="rOf"></p><div id="mets"></div><button class="btn" id="next"></button><p id="rWait"></p><button class="link" id="claim" hidden>Take over as host</button></div>
+<div><div class="num" id="rScore"></div><p class="of" id="rOf"></p><div id="mets"></div><button class="btn" id="next"></button><p id="rWait"></p><button class="link" data-cancel hidden>Cancel game</button><button class="link" id="claim" hidden>Take over as host</button></div>
 </div>
 <div id="roomRes" hidden><div><h2>Leaderboard</h2><table class="table" id="rTable"></table></div><div><h2>Everyone's rebuilds</h2><div class="gal" id="gallery"></div></div></div>
 </section>
