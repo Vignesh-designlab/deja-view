@@ -11,12 +11,14 @@ Play alone, or share a room code and play together. No accounts are needed.
 | `index.html` | Page and styles |
 | `screens.js` | The 35 screens, how they are drawn, and the scoring |
 | `app.js` | The game, results and rooms |
+| `avatars.js` | The characters people get in the lobby |
+| `how-it-plays.gif` | The preview in the lobby, with a still `.png` for people who turn motion off |
 | `net.js` | Firebase connection, plus a local stand-in with pretend teammates |
 | `config.js` | Firebase config. Set it to `null` to run rooms as a local try-out |
 | `database.rules.json` | Rules to paste into the Firebase Realtime Database |
 | `tests/screens.js` | Checks that every screen sits on the grid and scores sensibly: `node tests/screens.js` |
 
-There is no build step. To run it locally, serve the folder, for example with `npx http-server`.
+There is no build step. When you change a script, raise the `?v=` number on the script tags in `index.html`, so browsers fetch the new one. To run it locally, serve the folder, for example with `npx http-server`.
 
 ## Add a screen
 

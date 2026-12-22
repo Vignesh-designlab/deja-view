@@ -723,24 +723,43 @@ function lobby() {
     ? ""
     : "This is a try-out in your browser only, so the link won't work for anyone else.";
   $("#count2").textContent = people(on.length) + " here";
-  $("#people").replaceChildren(
-    ...on.map(([id, p]) => {
-      const l = el("li", "", p.name),
-        t = [id === ROOM.host && "Host", id === store.uid && "You"].filter(Boolean).join(", ");
-      l.appendChild(el("small", "", t || "Ready"));
-      return l;
-    }),
-  );
+  drawPeople(on);
   $("#startRoom").hidden = !host;
   $("#lobbyOpt").hidden = !host;
   $("#lobbyMsg").textContent = host
-    ? "Start when everyone's here. Latecomers can join from the next screen."
+    ? "Start when everyone's here. Latecomers can still join."
     : hostOn
       ? `${nameOf(ROOM.host)} will start the game.`
       : "";
   lobbyClaim(!host && !hostOn);
   press();
   show("lobby");
+}
+/* Only touches what changed, so nobody's character restarts when someone else joins. */
+function drawPeople(on) {
+  const box = $("#people"),
+    all = plist().map(([id]) => id),
+    ids = on.map(([id]) => id);
+  for (const l of [...box.children]) if (!ids.includes(l.dataset.id)) l.remove();
+  on.forEach(([id, p], i) => {
+    let l = [...box.children].find((x) => x.dataset.id === id);
+    const n = String(all.indexOf(id));
+    if (!l) {
+      l = el("li", "new");
+      l.dataset.id = id;
+      l.append(el("div"), el("span"), el("small"));
+    }
+    if (l.dataset.n !== n) {
+      l.dataset.n = n;
+      l.firstChild.innerHTML = avatarSVG(+n);
+    }
+    l.children[1].textContent = p.name;
+    l.children[2].textContent = [id === ROOM.host && "Host", id === store.uid && "You"]
+      .filter(Boolean)
+      .join(", ");
+    if (box.children[i] !== l) box.insertBefore(l, box.children[i] || null);
+  });
+  box.style.setProperty("--toon", (on.length <= 4 ? 230 : on.length <= 9 ? 150 : 118) + "px");
 }
 function lobbyClaim(on) {
   let b = $("#lobbyClaim");
