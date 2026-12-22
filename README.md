@@ -12,7 +12,7 @@ Play alone, or share a room code and play together. No accounts are needed.
 | `screens.js` | The 35 screens, how they are drawn, and the scoring |
 | `app.js` | The game, results and rooms |
 | `net.js` | Firebase connection, plus a local stand-in with pretend teammates |
-| `config.js` | Firebase config. While it is `null`, rooms run as a local try-out |
+| `config.js` | Firebase config. Set it to `null` to run rooms as a local try-out |
 | `database.rules.json` | Rules to paste into the Firebase Realtime Database |
 | `tests/screens.js` | Checks that every screen sits on the grid and scores sensibly: `node tests/screens.js` |
 
