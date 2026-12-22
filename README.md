@@ -1,2 +1,23 @@
-# deja-view
-Déjà View: a layout memory game for UX designers. See a screen for 5 seconds, then rebuild it from memory in 30. Closest match wins.
+# Déjà View
+
+A layout memory game for UX teams. A screen design appears for five seconds, then you have 30 seconds to drag its components back into place. Each rebuild is scored out of 1000 on placement, layout, alignment and spacing. Five screens make a game, and the highest total wins.
+
+Play alone, or share a room code and play together. No accounts are needed.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `index.html` | Page and styles |
+| `screens.js` | The 35 screens, how they are drawn, and the scoring |
+| `app.js` | The game, results and rooms |
+| `net.js` | Firebase connection, plus a local stand-in with pretend teammates |
+| `config.js` | Firebase config. While it is `null`, rooms run as a local try-out |
+| `database.rules.json` | Rules to paste into the Firebase Realtime Database |
+| `tests/screens.js` | Checks that every screen sits on the grid and scores sensibly: `node tests/screens.js` |
+
+There is no build step. To run it locally, serve the folder, for example with `npx http-server`.
+
+## Add a screen
+
+Add an entry to `SCREENS` in `screens.js`. The canvas is 960 × 600, every position and size is a multiple of 8, and piece ids are at most four characters. Then run the check above.

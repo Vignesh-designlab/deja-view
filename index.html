@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déjà View</title>
+<meta name="description" content="A layout memory game for UX teams. See a screen for five seconds, then rebuild it from memory.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,700..900&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* The page is the desk, the white artboard is the work. Magenta is only ever a measurement: how far off you were. */
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#241d4a);--ink:light-dark(#1b1d3a,#fff6d6);--soft:light-dark(#5a4a08,#c5bce8);--panel:light-dark(#ffe58a,#352b66);--btn:light-dark(#1b1d3a,#ffd23f);--btn-ink:light-dark(#ffe58a,#1b1d3a);--line:light-dark(#1b1d3a33,#ffffff2e);--red:#e0116a;--ok:#0b8a5b;--ui:"Instrument Sans","Segoe UI",system-ui,sans-serif;--big:"Anybody","Arial Black",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,.num{font-family:var(--big);font-weight:850;font-stretch:125%;line-height:1.05}
+h2{font-size:clamp(26px,3vw,38px);text-wrap:balance}
+[hidden]{display:none!important}
+button{font:600 16px/1.2 var(--ui);color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:48px;padding:12px 22px;border-radius:8px;background:var(--btn);color:var(--btn-ink)}
+.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:active{transform:translateY(1px)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+main{max-width:1280px;margin:0 auto;padding:20px clamp(16px,3vw,36px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.field{min-height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:light-dark(#fff,#1a1538);color:var(--ink);font:600 16px var(--ui)}
+.btn:disabled{opacity:.5;cursor:default}.of{color:var(--soft)}.err{color:light-dark(#b00a52,#ff8fbe);font-weight:600}
+.link{min-height:44px;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+#net{position:fixed;inset:auto 0 0 0;z-index:80;background:var(--red);color:#fff;font-weight:600;text-align:center;padding:10px}
+.board{position:relative;aspect-ratio:960/600;width:100%;background:#f7f8fc;overflow:hidden;border-radius:4px;box-shadow:0 0 0 2px #1b1d3a;color:#1d2440;font-family:var(--ui);container-type:inline-size}
+.pc{position:absolute;display:block;padding:0;border-radius:4px}
+.pc svg,.thumb svg,#ghost svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;font-family:var(--ui)}
+.marks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font-family:var(--ui)}
+</style>
+</head>
+<body>
+<main>
+
+<section id="home">
+<style>
+#home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center;min-height:min(780px,calc(100vh - 60px))}
+#home h1{font-size:clamp(44px,6.2vw,84px);font-weight:900;position:relative;width:max-content;max-width:100%;line-height:.95}
+#home h1 span{display:block}
+#home h1::after{content:"Déjà\A View";white-space:pre;position:absolute;left:12px;top:10px;color:transparent;-webkit-text-stroke:1.5px var(--red);pointer-events:none}
+#home .lead{font-size:20px;margin:28px 0 22px;max-width:30em}
+.play{display:grid;gap:12px;max-width:470px}.play label{font-weight:600}.play .field{width:100%}
+.play .row{gap:10px}.play form{display:flex;gap:8px;flex:1 1 200px}#code{width:8.2em;text-transform:uppercase}
+.solo{margin-top:26px;padding-top:20px;border-top:2px solid var(--line)}.solo h2{font-size:22px;margin-bottom:12px}
+.opt{display:grid;grid-template-columns:8.5em 1fr;gap:8px 12px;align-items:center;margin-bottom:24px}
+.seg{display:inline-flex;width:max-content;background:var(--panel);border-radius:8px;padding:3px}
+.seg button{min-width:52px;min-height:44px;padding:0 12px;border-radius:6px}
+.seg [aria-pressed=true]{background:var(--btn);color:var(--btn-ink)}
+#home figcaption{margin-top:12px;color:var(--soft);font-size:15px}
+figure{margin:0}
+@media(max-width:860px){#home{grid-template-columns:minmax(0,1fr);padding-top:16px}}
+</style>
+<div>
+<h1><span>Déjà</span><span>View</span></h1>
+<p class="lead">See a screen for a few seconds. Then put every component back exactly where it was.</p>
+<div class="play">
+<label for="name">Your first name or a nickname</label>
+<input class="field" id="name" maxlength="16" autocomplete="nickname">
+<div class="row" id="ways"><button class="btn" id="create">Create a room</button>
+<form id="joinForm"><input class="field" id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Room code" aria-label="Room code"><button class="btn alt" id="join">Join</button></form></div>
+<div class="row" id="invited" hidden><button class="btn" id="joinLink"></button><button class="link" id="notLink">Use a different room</button></div>
+<button class="btn" id="pretend" hidden>Try a room with 5 pretend teammates</button>
+<p class="err" id="homeErr" role="alert"></p>
+</div>
+<div class="solo"><h2>Or play on your own</h2>
+<div class="opt">
+<span id="lk">Look for</span><div class="seg" data-set="look" role="group" aria-labelledby="lk"></div>
+<span id="bd">Rebuild in</span><div class="seg" data-set="build" role="group" aria-labelledby="bd"></div>
+</div>
+<div class="row"><button class="btn alt" id="play">Play 5 screens</button><button class="link" id="practice">Practise on an easy one</button></div></div>
+</div>
+<figure><div class="board" id="demo"></div><figcaption id="demoCap"></figcaption></figure>
+</section>
+
+<section id="lobby" hidden>
+<style>
+#lobby .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:start;padding-top:clamp(12px,5vh,60px)}
+#roomCode{font-size:clamp(76px,12vw,160px);font-weight:900;letter-spacing:.02em}
+#lobby .opt{margin:28px 0}#lobby .row+p{margin-top:14px}
+#people{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;list-style:none;margin:18px 0 0;padding:0}
+#people li{background:#fff;color:#1d2440;box-shadow:0 0 0 2px #1b1d3a;border-radius:4px;padding:14px;font-weight:700;overflow-wrap:anywhere}
+#people small{display:block;font-weight:500;color:#5b627c}#people .off{opacity:.55}
+@media(max-width:860px){#lobby .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="cols"><div><p>Room code</p><div class="num" id="roomCode"></div>
+<div class="row" style="margin-top:16px"><button class="btn alt" id="copy">Copy invite link</button><button class="link" id="leave">Leave room</button></div><p class="of" id="linkText"></p>
+<div class="opt" id="lobbyOpt"><span id="lk2">Look for</span><div class="seg" data-set="look" role="group" aria-labelledby="lk2"></div><span id="bd2">Rebuild in</span><div class="seg" data-set="build" role="group" aria-labelledby="bd2"></div></div>
+<p id="lobbyMsg" style="margin:28px 0 14px"></p>
+<div class="row"><button class="btn" id="startRoom">Start 5 screens</button><button class="btn alt" id="warm">Practise while you wait</button></div></div>
+<div><h2 id="count2"></h2><ul id="people"></ul></div></div>
+</section>
+
+<section id="game" hidden>
+<style>
+.top{display:grid;grid-template-columns:1fr auto auto;gap:8px 20px;align-items:end;margin-bottom:12px}
+.top h2{font-size:clamp(20px,2.4vw,30px)}.top p{color:var(--soft)}
+#clock{font-size:clamp(34px,4vw,52px);min-width:2ch;text-align:right;font-variant-numeric:tabular-nums}
+#clock.low{color:var(--red)}:root:not([data-theme=light]) #clock.low{color:light-dark(#e0116a,#ff77b0)}
+.bar{grid-column:1/-1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 244px;gap:20px;max-width:calc((100vh - 170px)*1.6 + 264px);min-width:min(100%,900px);margin:0 auto}
+.stage .board{align-self:start;touch-action:none}
+.pc.live{cursor:grab;touch-action:none;border:0}.pc.live:hover{box-shadow:0 0 0 1.5px var(--red)}.pc.drag{cursor:grabbing;box-shadow:0 0 0 2px var(--red);z-index:9}
+#count{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(80px,16cqw,170px);color:#1b1d3a}
+#tray{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.tile{display:grid;grid-template-rows:62px auto;gap:4px;padding:8px 6px 6px;background:#fff;color:#1d2440;border-radius:6px;font-size:13px;font-weight:600;line-height:1.15;touch-action:none;cursor:grab;text-align:center;user-select:none;-webkit-user-select:none}
+.thumb{display:grid;place-items:center;overflow:hidden}.thumb svg{max-width:100%;max-height:62px}
+.tile.used{background:none;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--soft);cursor:default}.tile.used .thumb{visibility:hidden}
+#ghost{position:fixed;z-index:50;pointer-events:none;opacity:.9;filter:drop-shadow(0 6px 10px #0004)}
+#hint{grid-column:1/-1;font-size:17px;line-height:1.4}
+#done{grid-column:1/-1;width:100%}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);max-width:none;min-width:0}#tray{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{grid-template-rows:44px auto;padding:6px 4px;}.thumb svg{max-height:44px}}
+</style>
+<div class="top"><div><h2 id="gName"></h2><p id="gStep"></p></div><div class="num" id="clock" role="timer"></div><button class="btn alt" id="quit">Quit</button><div class="bar"><i id="barFill"></i></div></div>
+<div class="stage"><div class="board" id="board" aria-label="Canvas"></div><div id="tray"></div></div>
+</section>
+
+<section id="result" hidden>
+<style>
+#result .cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start;margin-top:16px}
+#result .seg{margin-top:14px}
+#rScore{font-size:clamp(60px,7vw,92px);font-variant-numeric:tabular-nums}
+.met{margin-top:14px}.met div{display:flex;justify-content:space-between;font-weight:600}.met i{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:4px 0}.met b{display:block;height:100%;background:var(--ink)}.met small{font-size:14px;color:var(--soft);line-height:1.3;display:block}
+#next{width:100%;margin-top:22px}
+#rWait{margin-top:14px;font-weight:600}
+#roomRes{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:32px;margin-top:40px;align-items:start}#roomRes h2{font-size:26px;margin-bottom:14px}
+.table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.table td,.table th{padding:9px 6px;border-bottom:1.5px solid var(--line);text-align:right}.table th{font-size:14px;font-weight:500;color:var(--soft)}
+.table :is(td,th):nth-child(2){text-align:left;width:100%;overflow-wrap:anywhere}.table td{font-weight:600}.table td:last-child{font-weight:700;font-size:18px}.table .me td{background:var(--panel)}
+.table .up{color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px}.gal button{text-align:left;padding:0}.gal .cap{display:flex;justify-content:space-between;gap:8px;margin-top:8px;overflow-wrap:anywhere}
+.gal [aria-pressed=true] .board{box-shadow:0 0 0 4px var(--red)}
+@media(max-width:860px){#result .cols,#roomRes{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+<h2 id="rTitle"></h2>
+<div class="cols">
+<div><div class="board" id="rBoard"></div><div class="row"><div class="seg" id="rMode" role="group" aria-label="View"></div><p id="rKey" class="of" style="margin-top:14px;flex:1 1 240px"></p></div></div>
+<div><div class="num" id="rScore"></div><p class="of" id="rOf"></p><div id="mets"></div><button class="btn" id="next"></button><p id="rWait"></p><button class="link" id="claim" hidden>Take over as host</button></div>
+</div>
+<div id="roomRes" hidden><div><h2>Leaderboard</h2><table class="table" id="rTable"></table></div><div><h2>Everyone's rebuilds</h2><div class="gal" id="gallery"></div></div></div>
+</section>
+
+<section id="final" hidden>
+<style>
+#final .sum{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between;margin:12px 0 28px}
+#fScore{font-size:clamp(64px,11vw,140px);font-variant-numeric:tabular-nums}
+#fList{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.cap{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-weight:600}
+</style>
+<h2 id="fTitle"></h2>
+<div class="sum"><div><div class="num" id="fScore"></div><p class="of" id="fOf"></p></div><div class="row"><button class="btn" id="again">Play again</button><button class="btn alt" id="toHome">Change settings</button></div></div>
+<div id="fList"></div>
+</section>
+<section id="podium" hidden>
+<style>
+#podium .cols{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,64px);margin-top:28px;align-items:start}
+#pTitle{font-size:clamp(44px,8vw,104px);font-weight:900;overflow-wrap:anywhere}#podium h2{overflow-wrap:anywhere}#podium .sub{font-size:26px;margin-bottom:14px}
+#awards{margin:0 0 32px;display:grid;gap:14px}#awards div{border-bottom:1.5px solid var(--line);padding-bottom:12px}#awards dt{color:var(--soft)}#awards dd{margin:0;font-weight:700;font-size:20px;overflow-wrap:anywhere}
+@media(max-width:860px){#podium .cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<h1 class="num" id="pTitle" style="line-height:1"></h1><p id="pSub" style="font-size:20px;margin-top:12px"></p>
+<div class="row" style="margin-top:20px"><button class="btn" id="roomAgain">Play again</button><p id="pWait"></p><button class="link" id="pLeave">Leave room</button></div>
+<div class="cols"><div><h2 class="sub">Final standings</h2><table class="table" id="pTable"></table></div>
+<div><h2 class="sub">Awards</h2><dl id="awards"></dl><h2 class="sub">Best rebuild of each screen</h2><div class="gal" id="bests"></div></div></div>
+</section>
+</main>
+<div id="net" role="status" hidden>Connection lost. Trying to reconnect.</div>
+<div id="ghost" hidden></div>
+<script src="screens.js"></script>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
