@@ -13,6 +13,7 @@ Play alone, or share a room code and play together. No accounts are needed.
 | `app.js` | The game, results and rooms |
 | `avatars.js` | The characters people get in the lobby |
 | `how-it-plays.gif` | The preview in the lobby, with a still `.png` for people who turn motion off |
+| `xmas.js` | The Christmas theme, on from 1 December to 6 January. The switch is `XMAS` in the head of `index.html` |
 | `net.js` | Firebase connection, plus a local stand-in with pretend teammates |
 | `config.js` | Firebase config. Set it to `null` to run rooms as a local try-out |
 | `database.rules.json` | Rules to paste into the Firebase Realtime Database |

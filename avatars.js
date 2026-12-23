@@ -81,7 +81,7 @@ const CAST = [
     "smile",
     82,
   ],
-  ["sway", box(12, 32, 96, 66, 9, "#fff") + ink("M14 36L60 64L106 36"), 60, 79, "smile", 78],
+  ["sway", box(12, 32, 96, 66, 9, "#fff") + ink("M14 36L60 64L106 36"), 60, 75, "smile", 78],
   [
     "squash",
     ink("M38 54V38C38 10 82 10 82 38V54", 14) +
@@ -172,7 +172,8 @@ function avatarSVG(n) {
       ? ""
       : `<g fill="#ff5c8a" opacity=".45"><ellipse cx="-17" cy="8" rx="4" ry="2.8"/><ellipse cx="17" cy="8" rx="4" ry="2.8"/></g>`;
   const beat = `style="animation-delay:-${((n * 0.73) % 4).toFixed(2)}s"`;
+  const slides = n % CAST.length === 1;
   // The toggle's face lives on its knob, so it slides with it.
-  const face = `<g class="${move === "sway" && n % CAST.length === 1 ? "slide" : ""}"><g transform="translate(${x} ${y})"><g class="blink" ${beat}>${eyes}</g>${cheeks}${MOUTH[mouth]}</g></g>`;
-  return `<svg class="toon" viewBox="-6 -6 132 140" aria-hidden="true"><ellipse class="shade" cx="60" cy="125" rx="30" ry="4.5"/><g class="limb"><path d="M48 92V120h-6M72 92V120h6"/></g><g class="${move}" ${beat}><g class="limb"><path d="M52 ${arm - 4}Q12 ${arm - 2} 3 ${arm + 13}"/><path class="wave" ${beat} d="M68 ${arm - 2}Q110 ${arm + 2} 118 ${arm - 17}"/></g>${body}${face}</g></svg>`;
+  const face = `<g class="${slides ? "slide" : ""}"><g transform="translate(${x} ${y})"><g class="blink" ${beat}>${eyes}</g>${cheeks}<g transform="translate(0 ${redNose(n) ? 5 : 0})">${MOUTH[mouth]}</g>${redNose(n)}</g>${slides ? hatFor(n) : ""}</g>`;
+  return `<svg class="toon" viewBox="-6 -6 132 140" aria-hidden="true"><ellipse class="shade" cx="60" cy="125" rx="30" ry="4.5"/><g class="limb"><path d="M48 92V120h-6M72 92V120h6"/></g><g class="${move}" ${beat}><g class="limb"><path d="M52 ${arm - 4}Q12 ${arm - 2} 3 ${arm + 13}"/><path class="wave" ${beat} d="M68 ${arm - 2}Q110 ${arm + 2} 118 ${arm - 17}"/></g>${body}${face}${slides ? "" : hatFor(n)}</g></svg>`;
 }
